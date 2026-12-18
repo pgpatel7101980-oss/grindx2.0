@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GrindX</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+body{margin:0;background:#0E1116;color:#F2F4F7;font-family:Inter,sans-serif}
+h1,h2,h3,.logo,.big{font-family:'Space Grotesk',sans-serif}
+button,input,select{font:inherit;box-sizing:border-box;border-radius:12px;border:1px solid #262C36;background:#171B22;color:#F2F4F7;padding:12px 16px}
+button{cursor:pointer}.go{background:#C6F432;color:#0E1116;border:0;font-weight:600}
+[hidden]{display:none!important}
+#app{display:flex;min-height:100vh}
+nav{width:220px;box-sizing:border-box;padding:24px 16px;border-right:1px solid #262C36;display:flex;flex-direction:column;gap:6px}
+nav button{background:none;border:0;text-align:left;color:#B4BDC9;white-space:nowrap}
+nav button.on{background:#C6F432;color:#0E1116;font-weight:600}
+.logo{font-size:26px;font-weight:700;padding:0 12px 20px}.logo span,.lime{color:#C6F432}
+main{flex:1;min-width:0;padding:32px}
+.card{background:#171B22;border:1px solid #262C36;border-radius:14px;padding:20px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.two{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.muted{color:#9AA4B2;font-size:13px}.big{font-size:38px;font-weight:700}
+.row{display:flex;justify-content:space-between;gap:8px;padding:12px;border-radius:10px;background:#1E242D;margin-bottom:8px}
+.row.first{background:#242B1A;border:1px solid #C6F432}
+svg{width:100%;height:auto;fill:#9AA4B2;font-size:12px}
+form{display:flex;flex-direction:column;gap:10px;max-width:420px}
+#rooms{display:flex;gap:8px;flex-wrap:wrap}
+#msgs{height:52vh;overflow:auto;display:flex;flex-direction:column;gap:14px;margin:16px 0}
+.msg{background:#171B22;border-radius:14px;padding:14px 16px;align-self:flex-start;max-width:420px;overflow-wrap:anywhere}
+.msg.mine{background:#C6F432;color:#0E1116;align-self:flex-end}.msg img{max-width:100%;border-radius:10px}
+.send{display:flex;gap:10px}.send input[type=text]{flex:1;min-width:0}
+#login{max-width:360px;margin:20vh auto;text-align:center}
+@media(max-width:720px){#app{display:block}nav{width:auto;flex-direction:row;overflow:auto;padding:8px;border:0}.logo{padding:6px;font-size:20px}main{padding:16px}.stats,.two{grid-template-columns:1fr}}
+button,.row,.card{transition:.2s}button:hover{filter:brightness(1.2)}
+.card{box-shadow:0 8px 24px #0004}main>div{animation:in .25s}@keyframes in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.row{align-items:center;flex-wrap:wrap}.row button{padding:6px 10px}.dot{color:#3ddc84}
+
+body:before{content:'';position:fixed;inset:-20%;background:radial-gradient(500px 400px at 15% 10%,#C6F43214,transparent),radial-gradient(500px 400px at 85% 90%,#5B8CFF14,transparent);animation:drift 14s ease-in-out infinite alternate;z-index:-1}
+@keyframes drift{to{transform:translate(40px,30px)}}
+.card:hover{transform:translateY(-2px);border-color:#3A4558}
+svg rect.g{transform-box:fill-box;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{transform:scaleY(0)}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#C6F432;color:#0E1116;padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;animation:in .25s}
+.cf{position:fixed;bottom:40%;width:9px;height:9px;border-radius:2px;z-index:9;animation:pop 1.3s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+.ringcard{display:flex;align-items:center;gap:20px}.ring{fill:none;stroke-width:10}
+#arc{stroke:#C6F432;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.fire{display:inline-block;animation:flick 1.6s ease-in-out infinite}@keyframes flick{50%{transform:scale(1.15)}}
+.go:active,button:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<div id="login"><div class="logo">Grind<span>X</span></div><button class="go" id="google">Continue with Google</button></div>
+<div id="app" hidden>
+<nav><div class="logo">Grind<span>X</span></div>
+<button data-p="dash" class="on">Dashboard</button><button data-p="leader">Leaderboard</button><button data-p="log">Log study</button><button data-p="chat">Group chat</button><button data-p="friends">Friends</button></nav>
+<main>
+<div id="dash"><h1 id="hello"></h1><div class="card ringcard"><svg id="ringsvg" viewBox="0 0 120 120" width="120" height="120"><circle class="ring" cx="60" cy="60" r="50" stroke="#262C36"/><circle class="ring" id="arc" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/><text id="rt" x="60" y="66" text-anchor="middle" font-size="18" fill="#F2F4F7">0 h</text></svg><div><div class="muted">Today’s goal</div><div id="goalText"></div></div></div><button class="go" id="toLog">+ Log study session</button>
+<div id="pings"></div>
+<div class="stats"><div class="card"><div class="muted">Study hours (this week)</div><div class="big" id="sh"></div></div><div class="card"><div class="muted">Questions solved (this week)</div><div class="big" id="sq"></div></div><div class="card"><div class="muted">Day streak</div><div class="big lime"><span class="fire">🔥</span> <span id="ss"></span></div></div></div>
+<div class="two"><section class="card"><h2>Hours studied this week</h2><svg id="bars" viewBox="0 0 500 200"></svg></section><section class="card"><h2>Leaderboard</h2><div id="top"></div></section></div>
+<section class="card"><h2>Last week’s report card</h2><div id="report"></div></section>
+<section class="card"><h2>Level and badges</h2><div id="badges"></div></section>
+<section class="card"><h2>This month by subject</h2><div id="subjects"></div></section>
+<section class="card"><h2>Study calendar</h2><svg id="heat" viewBox="0 0 364 98"></svg></section></div>
+<div id="leader" hidden><h1>Leaderboard</h1><section class="card"><select id="range"><option value="today">Today</option><option value="week" selected>This week</option><option value="month">This month</option><option value="up">Most improved</option></select><p></p><div id="week"></div></section><section class="card"><h2>Progress: last 14 days</h2><svg id="lines" viewBox="0 0 500 220"></svg><div id="legend"></div></section></div>
+<div id="log" hidden><h1>Log study</h1><section class="card"><form onsubmit="return false">
+<select id="sub"><option>Physics</option><option>Chemistry</option><option>Maths</option></select>
+<input id="hrs" type="number" step="0.25" min="0" max="16" placeholder="Study hours"><input id="qs" type="number" min="0" placeholder="Questions solved"><input id="topic" placeholder="Topic done">
+<button class="go" id="save">Save session</button><select id="mode"><option value="0">Stopwatch</option><option value="25">Pomodoro (25 min)</option></select><button type="button" id="timer">Start focus timer</button>
+<label class="muted">Daily goal (hours) <input id="goal" type="number" min="1" max="16"></label></form></section><section class="card"><h2>Today’s sessions</h2><div id="mine"></div></section></div>
+<div id="chat" hidden><div id="rooms"></div><h1 id="room"></h1><div id="msgs"></div><div class="send"><button id="attach" aria-label="Attach photo">+</button><input id="photo" type="file" accept="image/*" hidden><input id="text" type="text" placeholder="Share a doubt or solution..."><button class="go" id="send">Send</button></div></div>
+<div id="friends" hidden><h1>Friends</h1><section class="card"><h2>Challenges this week</h2><div id="duels"></div></section><section class="card" id="people"></section><button id="out">Logout</button></div>
+</main></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore(), $=id=>document.getElementById(id);
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('en-CA')};
+const el=(tag,text,parent,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e};
+const svg=(tag,attrs,parent,text='')=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);e.textContent=text;parent.append(e)};
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),3200)}
+const fail=e=>toast(e.message);
+function confetti(){for(let i=0;i<28;i++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${50+(Math.random()-.5)*30}%;--x:${(Math.random()-.5)*480}px;--y:${-(120+Math.random()*260)}px;background:${COLORS[i%6]}`;document.body.append(d);setTimeout(()=>d.remove(),1400)}}
+const NAME=()=>me.displayName||'Student';
+const ROOMS=['Physics doubts','Maths solutions','Chemistry','Whole squad'], COLORS=['#C6F432','#5B8CFF','#FF8A65','#C77DFF','#4DD0E1','#FFD166'];
+let me, logs=[], people=[], msgs=[], room=ROOMS[0], start=0, tick;
+const since=()=>(new Date().getDay()+6)%7; // days since Monday
+const sum=(uid,from,key='hours',to=day())=>+logs.filter(l=>l.uid===uid&&l.date>=from&&l.date<=to).reduce((a,l)=>a+l[key],0).toFixed(2);
+
+$('google').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(fail);
+$('out').onclick=()=>auth.signOut().then(()=>location.reload());
+const show=p=>{['dash','leader','log','chat','friends'].forEach(x=>$(x).hidden=x!==p);document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.p===p?'on':'')};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
+$('toLog').onclick=()=>show('log');
+
+auth.onAuthStateChanged(async u=>{
+  if(!u)return; me=u;
+  try{const r=db.collection('users').doc(u.uid),o=(await r.get()).data()||{};await r.set({name:u.displayName||'Student',studying:o.studying||0})}
+  catch(e){toast(e.message);return auth.signOut()}
+  $('login').hidden=true;$('app').hidden=false;
+  try{$('goal').value=localStorage.goal||6}catch(e){$('goal').value=6}
+  db.collection('users').onSnapshot(s=>{people=s.docs.map(d=>({...d.data(),id:d.id}));render()},fail);
+  db.collection('logs').where('date','>=',day(200)).onSnapshot(s=>{logs=s.docs.map(d=>d.data());render()},fail);
+  db.collection('chat').orderBy('at','desc').limit(100).onSnapshot(s=>{msgs=s.docs.map(d=>d.data()).reverse();chat()},fail);
+  extras();
+});
+
+function board(id,from,limit){
+  const box=$(id);box.textContent='';
+  people.map(p=>[p,sum(p.id,from),sum(p.id,from,'questions')]).sort((a,b)=>b[1]-a[1]).slice(0,limit).forEach(([p,h,q],i)=>{
+    const r=el('div','',box,i?'row':'row first');
+    el('span',`${i+1}  ${p.name}${p.id===me.uid?' (you)':''}`,r);el('span',`${h} h, ${q} Q`,r);
+  });
+}
+function render(){
+  const monday=day(since()), hour=new Date().getHours();
+  $('hello').textContent=`Good ${hour<12?'morning':hour<17?'afternoon':'evening'}, ${NAME().split(' ')[0]}`;
+  const left=+((+$('goal').value)-sum(me.uid,day())).toFixed(2);
+  $('goalText').textContent=left>0?`Keep the streak alive. ${left} hours to today’s goal.`:'Today’s goal is done. Great work!';
+  $('sh').textContent=sum(me.uid,monday)+' h';$('sq').textContent=sum(me.uid,monday,'questions');
+  const dates=new Set(logs.filter(l=>l.uid===me.uid&&l.hours>0).map(l=>l.date));
+  let i=dates.has(day())?0:1,streak=0;while(dates.has(day(i++)))streak++;
+  $('ss').textContent=streak+' days';
+
+  const week=[0,1,2,3,4,5,6].map(n=>sum(me.uid,day(since()-n),'hours',day(since()-n))), max=Math.max(1,...week);
+  $('bars').textContent='';
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach((d,n)=>{const h=week[n]/max*150;
+    svg('rect',{x:20+n*70,y:170-h,width:40,height:h,rx:6,fill:n===since()?'#C6F432':'#3A4558','class':window.drawn?'':'g'},$('bars'));
+    svg('text',{x:40+n*70,y:190,'text-anchor':'middle'},$('bars'),d)});
+  board('top',monday,4);ranking();
+
+  const days=[...Array(14)].map((_,n)=>day(13-n)), series=people.map(p=>days.map(d=>sum(p.id,days[0],'hours',d))), peak=Math.max(1,...series.flat());
+  $('lines').textContent='';$('legend').textContent='';
+  series.forEach((s,k)=>{const c=COLORS[k%6];
+    svg('polyline',{points:s.map((v,n)=>`${10+n*37},${200-v/peak*180}`).join(' '),fill:'none',stroke:c,'stroke-width':3},$('lines'));
+    el('span',`● ${people[k].name}: ${s[13]} h   `,$('legend')).style.color=c});
+
+  $('mine').textContent='';
+  logs.filter(l=>l.uid===me.uid&&l.date===day()).forEach(l=>el('div',`${l.subject}: ${l.topic||'-'} (${l.hours} h, ${l.questions} Q)`,$('mine'),'row'));
+  $('people').textContent='';
+  people.forEach(p=>{const r=el('div','',$('people'),'row');el('span',p.name,r);el('span',sum(p.id,day())+' h today',r)});
+}
+$('goal').onchange=()=>{try{localStorage.goal=$('goal').value}catch(e){}render()};
+
+const addLog=(hours,questions,topic)=>{const before=sum(me.uid,day()),goal=+$('goal').value;return db.collection('logs').add({uid:me.uid,name:NAME(),date:day(),subject:$('sub').value,at:Date.now(),hours,questions,topic}).then(()=>{toast('Saved ✓');if(before<goal&&before+hours>=goal)confetti()}).catch(fail)};
+$('save').onclick=()=>{
+  const h=+$('hrs').value||0,q=+$('qs').value||0;
+  if(h<0||h>16||q<0||(!h&&!q))return toast('Enter valid hours or questions');
+  addLog(h,q,$('topic').value);$('hrs').value=$('qs').value=$('topic').value='';
+};
+function chat(){
+  $('room').textContent='# '+room;$('msgs').textContent='';
+  msgs.filter(m=>(m.room||ROOMS[3])===room).forEach(m=>{const c=el('div','',$('msgs'),m.uid===me.uid?'msg mine':'msg');
+    el('small',m.name,c);el('div',m.text,c);
+    if(m.img&&m.img.startsWith('data:image/'))el('img','',c).src=m.img});
+  $('msgs').scrollTop=$('msgs').scrollHeight;
+}
+ROOMS.forEach(r=>el('button','# '+r,$('rooms')).onclick=()=>{room=r;chat()});
+$('attach').onclick=()=>$('photo').click();
+$('photo').onchange=()=>$('attach').textContent=$('photo').files[0]?'✓':'+';
+const shrink=async f=>{const img=await createImageBitmap(f),k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.7)};
+$('send').onclick=async()=>{
+  const text=$('text').value.trim(),f=$('photo').files[0];if(!text&&!f)return;
+  $('send').disabled=true;
+  try{await db.collection('chat').add({uid:me.uid,name:NAME(),room,text,img:f?await shrink(f):'',at:Date.now()});$('text').value=$('photo').value='';$('attach').textContent='+'}catch(e){fail(e)}
+  $('send').disabled=false;
+};
+
+let duels=[];
+const setStudying=v=>db.collection('users').doc(me.uid).update({studying:v}).catch(fail);
+function stopTimer(){
+  const limit=+$('mode').value, mins=(Date.now()-start)/60000, h=Math.round(Math.min(limit||960,mins)/.6)/100;
+  clearInterval(tick);start=0;store('t0',null);$('timer').textContent='Start focus timer';$('mode').disabled=false;setStudying(0);
+  if(h>0)addLog(h,0,limit?'Pomodoro':'Focus timer');
+  if(limit&&mins>=limit)toast('Session done. Take a 5 minute break.');
+}
+const store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage[k]=v}catch(e){}};
+const paint=()=>{const t=Math.floor((Date.now()-start)/1000),lim=$('mode').value*60,v=lim?Math.max(0,lim-t):t;
+  $('timer').textContent=`Stop and save (${Math.floor(v/60)}:${String(v%60).padStart(2,'0')})`;if(lim&&t>=lim)stopTimer()};
+function begin2(){$('mode').disabled=true;paint();tick=setInterval(paint,1000)}
+$('timer').onclick=()=>{
+  if(start)return stopTimer();
+  start=Date.now();store('t0',start);store('tm',$('mode').value);setStudying(start);begin2();
+};
+function resume(){try{const t=+localStorage.t0;if(t&&Date.now()-t<57600000){start=t;$('mode').value=localStorage.tm||'0';begin2()}else store('t0',null)}catch(e){}}
+
+function ranking(){
+  const r=$('range').value,m=since(),box=$('week');box.textContent='';
+  const score=p=>r==='up'?+(sum(p.id,day(m))-sum(p.id,day(m+7),'hours',day(7))).toFixed(2):sum(p.id,r==='today'?day():r==='month'?day().slice(0,8)+'01':day(m));
+  people.map(p=>[p,score(p)]).sort((a,b)=>b[1]-a[1]).forEach(([p,v],i)=>{const row=el('div','',box,i?'row':'row first');
+    el('span',`${i+1}  ${p.name}`,row);el('span',`${r==='up'&&v>0?'+':''}${v} h`,row)});
+}
+$('range').onchange=ranking;
+
+const send=(to,type)=>db.collection('pings').add({to,from:me.uid,name:NAME(),type,at:Date.now()}).then(()=>toast('Sent!')).catch(fail);
+const challenge=p=>{const stake=prompt('What is the stake?','Bragging rights');if(stake)db.collection('challenges').add({from:me.uid,to:p.id,stake,week:day(since())}).catch(fail)};
+function extras(){
+  resume();
+  db.collection('pings').where('to','==',me.uid).onSnapshot(s=>{$('pings').textContent='';
+    s.docs.map(d=>d.data()).filter(x=>Date.now()-x.at<864e5).forEach(x=>el('div',x.type==='nudge'?`👋 ${x.name} nudged you. Time to study!`:`🔥 ${x.name}: keep going!`,$('pings'),'row'))},fail);
+  db.collection('challenges').where('week','==',day(since())).onSnapshot(s=>{duels=s.docs.map(d=>d.data());render()},fail);
+  setInterval(render,60000);
+}
+
+function more(){
+  const mine=logs.filter(l=>l.uid===me.uid), month=day().slice(0,8)+'01', lastFrom=day(since()+7), lastTo=day(since()+1);
+  const bars=(id,list)=>{const t={Physics:0,Chemistry:0,Maths:0};list.forEach(l=>{if(l.subject in t)t[l.subject]+=l.hours});
+    if(id){$(id).textContent='';const max=Math.max(1,...Object.values(t));
+      for(const k in t){el('div',`${k}: ${+t[k].toFixed(2)} h`,$(id));const b=el('div','',$(id));b.style.cssText=`height:8px;border-radius:8px;background:#C6F432;width:${t[k]/max*100}%;margin:4px 0 12px`}}
+    return t};
+  bars('subjects',mine.filter(l=>l.date>=month));
+
+  const last=bars(null,mine.filter(l=>l.date>=lastFrom&&l.date<=lastTo)),hrs=sum(me.uid,lastFrom,'hours',lastTo);
+  const rank=1+people.filter(p=>sum(p.id,lastFrom,'hours',lastTo)>hrs).length;
+  $('report').textContent=hrs?`${hrs} hours, rank ${rank} of ${people.length}, best subject: ${Object.keys(last).sort((a,b)=>last[b]-last[a])[0]}`:'No study logged last week.';
+
+  const dates=[...new Set(mine.filter(l=>l.hours>0).map(l=>l.date))].sort();
+  let run=0,best=0,prev;dates.forEach(d=>{run=prev&&new Date(d)-new Date(prev)===864e5?run+1:1;best=Math.max(best,run);prev=d});
+  const hours=mine.reduce((a,l)=>a+l.hours,0),q=mine.reduce((a,l)=>a+l.questions,0);
+  const got=[[q>=100,'💯 100 questions'],[best>=7,'🔥 7-day streak'],[mine.some(l=>l.at&&(new Date(l.at).getHours()>=23||new Date(l.at).getHours()<4)),'🦉 Night Owl'],[hours>=50,'📚 50 hours']].filter(x=>x[0]).map(x=>x[1]);
+  $('badges').textContent=`Level ${1+Math.floor(hours/10)}. ${got.join(', ')||'No badges yet.'}`;
+
+  $('heat').textContent='';const first=125+since();
+  for(let n=0;n<=first;n++){const h=sum(me.uid,day(first-n),'hours',day(first-n));
+    svg('rect',{x:Math.floor(n/7)*14,y:n%7*14,width:12,height:12,rx:3,fill:!h?'#262C36':h<2?'#4d6118':h<4?'#86a822':'#C6F432'},$('heat'))}
+
+  $('people').textContent='';
+  people.forEach(p=>{const r=el('div','',$('people'),'row'),today=sum(p.id,day());
+    const n=el('span',p.name+' ',r);if(p.studying&&Date.now()-p.studying<108e5)el('span','● studying now',n,'dot');
+    el('span',today+' h today',r);
+    if(p.id!==me.uid){el('button',today?'🔥':'Nudge',r).onclick=()=>send(p.id,today?'fire':'nudge');el('button','Challenge',r).onclick=()=>challenge(p)}});
+  $('duels').textContent=duels.length?'':'No challenges yet. Start one below.';
+  const who=id=>(people.find(p=>p.id===id)||{}).name||'Someone';
+  duels.forEach(d=>el('div',`${who(d.from)} ${sum(d.from,d.week)} h vs ${who(d.to)} ${sum(d.to,d.week)} h (${d.stake})`,$('duels'),'row'));
+}
+function setNum(id,n,suf=''){const e=$(id),from=+e.dataset.v||0;e.dataset.v=n;
+  if(from===n||matchMedia('(prefers-reduced-motion:reduce)').matches){e.textContent=n+suf;return}
+  const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/600);e.textContent=+(from+(n-from)*k).toFixed(1)+suf;if(k<1)requestAnimationFrame(f)})(t0)}
+const base=render;render=()=>{base();more();
+  const mon=day(since()),goal=+$('goal').value||6,today=sum(me.uid,day());
+  setNum('sh',sum(me.uid,mon),' h');setNum('sq',sum(me.uid,mon,'questions'));
+  const st=parseInt($('ss').textContent)||0;setNum('ss',st,' days');
+  $('arc').style.strokeDashoffset=314*(1-Math.min(1,today/goal));$('rt').textContent=today+' h';
+  window.drawn=true};
+</script>
+</body>
+</html>
